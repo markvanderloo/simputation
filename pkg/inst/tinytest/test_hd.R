@@ -41,6 +41,19 @@ dat$foo <- letters[1:3]
 expect_equal(impute_rhd(dat,x+y~foo),dat)
 expect_equal(impute_rhd(dat, x+y~foo,pool="multivariate"),dat)
 
+# multivariate random hot deck with multiple donors per missingness pattern (issue #39)
+dat <- data.frame(
+  x = c(NA, 1, 2, 3)
+  , y = c(10, 20, 30, NA)
+)
+expect_false(anyNA(impute_rhd(dat, x + y ~ 1, pool = "multivariate")))
+expect_equal(
+  impute_rhd(dat, x + y ~ 1, pool = "multivariate", prob = c(0, 1, 0, 0))
+  , data.frame(x = c(1, 1, 2, 3), y = c(10, 20, 30, 20))
+)
+dat <- data.frame(x = c(NA, 1, 2))
+expect_false(anyNA(impute_rhd(dat, x ~ 1, pool = "multivariate")))
+
 
 ## knn-imputation
 dat <- data.frame(x = c(NA,2,4,5), y = c(6,7,NA,10))

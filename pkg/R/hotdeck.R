@@ -243,7 +243,7 @@ multi_rhd <- function(x){
   mdp <- unique(M)
 
   # donor pool for each missing data pattern (columns represent donors)
-  donor_pool <- iapply(mdp,1,function(pat) complete.cases(x[pat]))
+  donor_pool <- iapply(mdp,1,function(pat) complete.cases(x[c(pat, FALSE)]))
   
   # recipient set for each missing data pattern
   M <- t(M)
@@ -255,9 +255,10 @@ multi_rhd <- function(x){
   for (i in seq_len(nrow(mdp))) {
     pat <- mdp[i,]
     if ( sum(pat) == 0 || sum(donor_pool[,i])==0 ) next # nothing missing, or no donors
-    donors <- x[donor_pool[,i],pat,drop=FALSE]
-    j <- isample(seq_len(nrow(donors)), size=sum(recipient_set[,i]), replace=TRUE, prob = x$PROB..TMP )
-    x[recipient_set[,i],pat] <- donors[j,,drop=FALSE]
+    pat_cols <- c(pat, FALSE)
+    donors <- x[donor_pool[,i],pat_cols,drop=FALSE]
+    j <- isample(seq_len(nrow(donors)), size=sum(recipient_set[,i]), replace=TRUE, prob = x$PROB..TMP[donor_pool[,i]] )
+    x[recipient_set[,i],pat_cols] <- donors[j,,drop=FALSE]
   }
   x
 }
